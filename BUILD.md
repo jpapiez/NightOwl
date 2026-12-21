@@ -49,7 +49,7 @@ Supply a suitable 24 V DC source, cabling, and a USB or CAN connection for your 
 
 ## Firmware and printer integration
 
-1. Use the [Fysetc ERB 2.0 board docs, CAD and schematic][erb] for your board revision and USB/CAN choice. Use the assembly manual's NightOwl wiring diagrams together with AFC's ERB mapping, not a generic MMU example.
+1. Use the [Fysetc ERB 2.0 board docs, CAD and schematic][erb] for your board revision and USB/CAN choice. Use AFC's ERB mapping alongside the manual, not a generic MMU example. **Manual erratum (p. 40, Pinout):** the AFC labels for the two lane switches are reversed. The pre-extruder switch (PRE) is AFC `prep`; the post-extruder switch (POST) is AFC `load`. With the pinned [NightOwl template][afc-unit] and [ERB 2.0 mapping][afc-erb], `prep` maps to GPIO4/GPIO6 and `load` to GPIO3/GPIO5 for lanes 1/2 respectively. Verify each switch reports the expected AFC state before enabling automatic loading.
 2. Follow the [pinned AFC Klipper Add-On documentation][afc] for the NightOwl unit and ERB 2.0. Review the [NightOwl template][afc-unit], [NightOwl hardware template][afc-hw] and [ERB 2.0 MCU mapping][afc-erb] at that same revision. These are references, not a drop-in `printer.cfg`; verify board identity, switches, motor directions and lane assignments before feeding filament.
 3. Use a toolhead with both entry and toolhead filament sensors. [Clockwork 2 with both sensors][cw2] and [WristWatch G2 Dual Filament Sensor][wwg2] are examples, not mandatory parts. Select mounts, routing, sensor wiring and Klipper settings for your printer.
 
