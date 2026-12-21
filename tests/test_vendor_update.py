@@ -113,13 +113,38 @@ class VendorUpdateTest(unittest.TestCase):
         self.assertIn("'LICENSE' does not exist", out)
         self.assertEqual(self.pinned(), self.pin)
 
-    def test_manifest_rejects_unsafe_or_overlapping_destinations(self):
+    def test_manifest_rejects_unsafe_destinations_and_paths(self):
         base = {"url": "u", "branch": "main", "commit": "c", "paths": ["a"]}
-        for sources in ([{**base, "id": "a", "dest": "../x"}],
-                        [{**base, "id": "a", "dest": "components/x"}, {**base, "id": "b", "dest": "components/x/y"}]):
-            self.manifest.write_text(json.dumps({"sources": sources}))
-            with self.assertRaises(vendor_update.VendorError):
+        bad = [{"id": "a", "dest": d} for d in ("../x", ".", ".git", "components", "C:/x", "components/b")]
+        bad += [{"id": i, "dest": f"components/{i}"} for i in (".", "..", "vendor.json", "A")]
+        bad += [{"id": "a", "dest": "components/a", "paths": [p]} for p in ("..", "a/../..", "a\\..", "C:x", "")]
+        for entry in bad:
+            self.manifest.write_text(json.dumps({"sources": [{**base, **entry}]}))
+            with self.assertRaises(vendor_update.VendorError, msg=entry):
                 vendor_update.load_manifest(self.manifest)
+
+    def test_upstream_name_that_could_escape_is_rejected(self):
+        blob = subprocess.run(["git", "-C", str(self.upstream), "hash-object", "-w", "--stdin"], input=b"x",
+                              check=True, capture_output=True).stdout.decode().strip()
+
+        def mktree(entries):
+            return subprocess.run(["git", "-C", str(self.upstream), "mktree", "-z"], input=entries,
+                                  check=True, capture_output=True).stdout.decode().strip()
+
+        parts = git(self.upstream, "rev-parse", "HEAD:parts")
+        listing = subprocess.run(["git", "-C", str(self.upstream), "ls-tree", "-z", parts],
+                                 check=True, capture_output=True).stdout
+        parts = mktree(listing + f"100644 blob {blob}\t..\\..\\..\\PWNED\0".encode())
+        root = subprocess.run(["git", "-C", str(self.upstream), "ls-tree", "-z", "HEAD"],
+                              check=True, capture_output=True).stdout.split(b"\0")
+        root = b"".join((f"040000 tree {parts}\tparts".encode() if r.endswith(b"\tparts") else r) + b"\0"
+                        for r in root if r)
+        commit = git(self.upstream, "commit-tree", mktree(root), "-p", "HEAD", "-m", "evil")
+        git(self.upstream, "update-ref", "refs/heads/main", commit)
+        code, out = self.run_cmd("update")
+        self.assertEqual(code, 1)
+        self.assertIn("unsafe upstream path", out)
+        self.assertEqual(self.pinned(), self.pin)
 
 
 if __name__ == "__main__":

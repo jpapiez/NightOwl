@@ -22,12 +22,13 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass, field
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MANIFEST = ROOT / "components" / "vendor.json"
@@ -60,9 +61,12 @@ class Report:
     drift: list = field(default_factory=list)
 
 
-def _safe_relative(value: str) -> bool:
-    path = PurePosixPath(value)
-    return bool(value.strip("/")) and not path.is_absolute() and ".." not in path.parts and "\\" not in value
+def safe_relative(value: str) -> bool:
+    """True for a plain relative path that can't leave its base directory on POSIX or Windows."""
+    if not isinstance(value, str) or any(c in value for c in "\\:\0"):
+        return False
+    parts = value.strip("/").split("/")
+    return not value.startswith("/") and all(p not in ("", ".", "..") for p in parts)
 
 
 def load_manifest(path: Path) -> tuple:
@@ -72,15 +76,13 @@ def load_manifest(path: Path) -> tuple:
         missing = REQUIRED_KEYS - entry.keys()
         if missing:
             raise VendorError(f"source {entry.get('id', '?')} is missing {sorted(missing)}")
-        if not _safe_relative(entry["dest"]):
-            raise VendorError(f"{entry['id']}: dest must be a relative path inside the repository")
-        if not entry["paths"] or not all(_safe_relative(p) for p in entry["paths"]):
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", str(entry["id"])):
+            raise VendorError(f"{entry['id']!r}: id must be lowercase letters, digits and hyphens")
+        # Each source owns exactly components/<id>; restore and update replace that whole directory.
+        if entry["dest"] != f"components/{entry['id']}":
+            raise VendorError(f"{entry['id']}: dest must be components/{entry['id']}")
+        if not entry["paths"] or not all(safe_relative(p) for p in entry["paths"]):
             raise VendorError(f"{entry['id']}: paths must be non-empty relative paths")
-        dest = PurePosixPath(entry["dest"])
-        for other in sources:
-            o = PurePosixPath(other.dest)
-            if dest == o or dest in o.parents or o in dest.parents:
-                raise VendorError(f"{entry['id']}: dest {dest} overlaps {other.id}")
         if entry["id"] in {s.id for s in sources}:
             raise VendorError(f"duplicate source id {entry['id']}")
         sources.append(Source(entry["id"], entry["url"], entry["branch"], entry["commit"], entry["dest"],
@@ -142,6 +144,9 @@ class Upstream:
             mode, kind, oid = meta.split()
             if kind != "blob" or mode == "120000":
                 raise VendorError(f"{self.source.id}: {path} at {commit[:12]} is not a regular file")
+            # Tree entry names come from upstream; reject any that could escape the destination.
+            if not safe_relative(path):
+                raise VendorError(f"{self.source.id}: unsafe upstream path {path!r} at {commit[:12]}")
             files[path] = oid
         for p in self.source.paths:
             if not any(covers([p], f) for f in files):
@@ -165,6 +170,8 @@ class Upstream:
             if blob_id(data, self.object_format) != oid:
                 raise VendorError(f"{self.source.id}: {path} doesn't match upstream blob {oid}")
             target = staging / path
+            if not target.resolve().is_relative_to(staging.resolve()):
+                raise VendorError(f"{self.source.id}: {path!r} resolves outside the staging directory")
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
 
