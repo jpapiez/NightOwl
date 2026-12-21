@@ -16,4 +16,4 @@ The export parameters are listed in the [ExportedParameters](./Parameters/Export
 
 ## Original Source
 
-Find the Filamentalist CAD and unmodified files in the [ERCFv2](https://github.com/Enraged-Rabbit-Community/ERCF_v2/tree/master/Recommended_Options/Filamentalist_Rewinder) GitHub repository: (link unavailable). These files in this directory were exported from CAD version 3.0.5.
+These parts were exported from Filamentalist Classic CAD version 3.0.5. See the [build bundle index](../../BUILD.md#source-the-hardware) for the pinned upstream CAD and hardware BOM. Use the NightOwl STLs in this directory for printing.
