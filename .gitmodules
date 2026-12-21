@@ -1,8 +1,0 @@
-[submodule "components/hartk-misc"]
-	path = components/hartk-misc
-	url = https://github.com/hartk1213/MISC.git
-	shallow = true
-[submodule "components/turtleneck"]
-	path = components/turtleneck
-	url = https://github.com/ArmoredTurtle/TurtleNeck.git
-	shallow = true
