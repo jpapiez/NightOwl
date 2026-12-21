@@ -8,7 +8,7 @@ This bundle uses [NightOwl upstream main at `a76cacb`](https://github.com/mjonus
 git clone https://github.com/jpapiez/NightOwl.git
 ```
 
-No submodules, Git LFS, or Windows long-path settings are needed. GitHub's **Download ZIP** includes everything, including the vendored Dual Nightwatch and TurtleNeck files in [`components`](components) (see [Vendored components](#vendored-components)). If you cloned this fork when it used submodules, the old `components/hartk-misc` and `components/turtleneck` submodule checkouts are replaced by ordinary files. Before pulling `main`, run `git submodule deinit --all --force`, then delete those two directories so Git can write the vendored copies in their place.
+No submodules, Git LFS, or Windows long-path settings are needed. GitHub's **Download ZIP** includes everything, including the vendored Dual Nightwatch and TurtleNeck files in [`components`](components) (see [Vendored components](#vendored-components)). If you cloned this fork when it used submodules, the old `components/hartk-misc` and `components/turtleneck` submodule checkouts are replaced by ordinary files (the Dual Nightwatch files now live in `components/Dual_Nightwatch`). Before pulling `main`, run `git submodule deinit --all --force`, then delete those two directories so Git can write the vendored copies in their place.
 
 Start with the [NightOwl assembly manual](Manual/NightOwl%20Assembly%20Manual.pdf), upstream [printing guidance](README.md#printing), and [enclosure BOM](BOM.md). Editable enclosure CAD: [Fusion archive](CAD/NightOwl%201.0.f3z) or [zipped STEP](CAD/NightOwl%201.0.step.zip).
 
@@ -31,7 +31,7 @@ Paths are relative to the checkout. An `_xN` suffix is a quantity, not a lane nu
 
 ### Dual Nightwatch and TurtleNeck
 
-- **Hartk's Dual Nightwatch v19** ([pinned source and BOM][nightwatch]): in `components/hartk-misc/Voron Mods/Extruders/Dual_Nightwatch/STLs/Dual_Nightwatch/`, print one each of `main_housing_x1.stl`, the collet `mid_body_x1.stl`, `motor_plate_a_x1.stl`, `motor_plate_b_x1.stl`, `[a]_guidler_a_x1.stl`, `[a]_guidler_b_x1.stl`, `[a]_latch_x1.stl`, `[a]_latch_mirror_x1.stl`, `[a]_shuttle_x1.stl` and `[a]_shuttle_mirror_x1.stl`. Skip `mid_body_no_collet_x1.stl`. CAD: `CAD/Dual_Nightwatch v19.step` under the same `Dual_Nightwatch` project directory.
+- **Hartk's Dual Nightwatch v19** ([pinned source and BOM][nightwatch]): in `components/Dual_Nightwatch/STLs/Dual_Nightwatch/`, print one each of `main_housing_x1.stl`, the collet `mid_body_x1.stl`, `motor_plate_a_x1.stl`, `motor_plate_b_x1.stl`, `[a]_guidler_a_x1.stl`, `[a]_guidler_b_x1.stl`, `[a]_latch_x1.stl`, `[a]_latch_mirror_x1.stl`, `[a]_shuttle_x1.stl` and `[a]_shuttle_mirror_x1.stl`. Skip `mid_body_no_collet_x1.stl`. CAD: `components/Dual_Nightwatch/CAD/Dual_Nightwatch v19.step`.
 - **Plain Bowden Y-splitter alternative** (not vendored; from the [pinned upstream `STLs/Bowden_Y/`][bowden-y]): print one each of `[a]_mid_body_x1.stl` and `[a]_rear_cover_x1.stl`; do not print the V0 mounting parts for NightOwl. CAD: [`CAD/bowden_y_splitter_and_V0_motor_panel.step`][bowden-y-cad]. This alternative does not provide the D2F hub sensor; don't assume the default AFC hub configuration applies.
 - **ArmoredTurtle TurtleNeck** ([pinned source and BOM][turtleneck]): `components/turtleneck/TN_Assembled.step` and `components/turtleneck/STLs/`. Print one each of `frame.stl`, `lid.stl` and `[a]_slide.stl`. `TN_horizontal mount.stl` is available if that mount fits your printer.
 
@@ -53,11 +53,11 @@ Electronics/firmware and optional printer-side designs are linked to their sourc
 
 ## Vendored components
 
-Only the files this build needs are copied from upstream, byte-for-byte and at their upstream relative paths:
+Only the files this build needs are copied from upstream, byte-for-byte. TurtleNeck keeps its upstream relative paths; the Dual Nightwatch project directory is moved up to `components/Dual_Nightwatch`:
 
 | Directory | Upstream | Copied paths |
 |---|---|---|
-| `components/hartk-misc` | [hartk1213/MISC][nightwatch] | `LICENSE`, and in `Voron Mods/Extruders/Dual_Nightwatch/`: `readme.md`, `CAD/Dual_Nightwatch v19.step`, `STLs/Dual_Nightwatch/` |
+| `components/Dual_Nightwatch` | [hartk1213/MISC][nightwatch] | `LICENSE` (from the repository root), and `readme.md`, `CAD/Dual_Nightwatch v19.step`, `STLs/Dual_Nightwatch/` from `Voron Mods/Extruders/Dual_Nightwatch/` |
 | `components/turtleneck` | [ArmoredTurtle/TurtleNeck][turtleneck] | `LICENSE.md`, `README.md`, `TN_Assembled.step`, `STLs/` |
 
 [`components/vendor.json`](components/vendor.json) records each source's repository, branch, pinned commit and paths. Don't edit the copied files by hand. [`tools/vendor_update.py`](tools/vendor_update.py) maintains them with Python 3.10+ and Git (no API token):
@@ -69,7 +69,7 @@ python tools/vendor_update.py verify   # confirm the local copies exactly match 
 python tools/vendor_update.py restore  # rewrite the local copies from their pins
 ```
 
-The script fetches only commit and tree metadata, compares the pin with the branch head on just the listed paths, and downloads the blobs it needs. Upstream commits that don't touch those paths don't move the pin. Add a source by adding a manifest entry with its own `components/<id>` directory and running `restore`.
+The script fetches only commit and tree metadata, compares the pin with the branch head on just the listed paths, and downloads the blobs it needs. Upstream commits that don't touch those paths don't move the pin. Add a source by adding a manifest entry with its own `components/<id>` directory and running `restore`. To store an upstream path somewhere else under that directory, write the entry as `{"upstream": "Voron Mods/Extruders/Dual_Nightwatch/readme.md", "local": "readme.md"}` instead of a plain string.
 
 The [**Vendored files update**](.github/workflows/vendor-update.yml) workflow runs this every Monday and on demand. When upstream changed a copied file, it commits the refresh to the `vendor/auto-update` branch and opens or updates a pull request listing the changes. That pull request means upstream changed, not that the parts still fit NightOwl or that this guide still matches: review the compare link, check fit and the print list, then merge. The workflow force-pushes `vendor/auto-update`, so don't commit your own work there.
 
