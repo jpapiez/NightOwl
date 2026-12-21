@@ -10,7 +10,9 @@ cd NightOwl
 git submodule status --recursive
 ```
 
-In an existing checkout of this branch, run `git submodule update --init --recursive`. A leading `-` means the component is missing; a leading `+` means it isn't at the pinned revision. GitHub's **Download ZIP** and generated release source archives do not include submodule contents. Hartk's submodule is a collection of mods; only the `Dual_Nightwatch` directory is used here.
+On Windows, run `git -c core.longpaths=true clone --branch jpapiez-nightowl-build-bundle --recurse-submodules --shallow-submodules https://github.com/jpapiez/NightOwl.git` instead. Hartk's collection has long paths outside the `Dual_Nightwatch` directory, which is the only subtree used here. The flag applies to this command without changing your global Git settings.
+
+In an existing checkout of this branch, run `git submodule update --init --recursive` (`git -c core.longpaths=true submodule update --init --recursive` on Windows). A leading `-` means the component is missing; a leading `+` means it isn't at the pinned revision. GitHub's **Download ZIP** and generated release source archives do not include submodule contents.
 
 Start with the [NightOwl assembly manual](Manual/NightOwl%20Assembly%20Manual.pdf), upstream [printing guidance](README.md#printing), and [enclosure BOM](BOM.md). Editable enclosure CAD: [Fusion archive](CAD/NightOwl%201.0.f3z) or [zipped STEP](CAD/NightOwl%201.0.step.zip).
 
