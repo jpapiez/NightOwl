@@ -16,6 +16,19 @@ In an existing checkout, update to the fork's current `main` and run `git submod
 
 Start with the [NightOwl assembly manual](Manual/NightOwl%20Assembly%20Manual.pdf), upstream [printing guidance](README.md#printing), and [enclosure BOM](BOM.md). Editable enclosure CAD: [Fusion archive](CAD/NightOwl%201.0.f3z) or [zipped STEP](CAD/NightOwl%201.0.step.zip).
 
+## Generate a print pack
+
+After cloning with submodules, run one of these commands from the repository root with Python 3.10 or newer. The output directory must not already exist.
+
+```text
+python tools/print_pack.py standalone NightOwl-standalone-print
+python tools/print_pack.py backpack NightOwl-backpack-print --skirts 3mf
+```
+
+Open `PRINT-LIST.md` in the output for quantities and links to the files, grouped by the manual's assembly sections. The pack includes the assembly manual and source licenses. By default, each skirt STL is paired with its modifier; select `--skirts 3mf` to get only the existing PrusaSlicer projects instead. Add `--turtleneck-horizontal-mount` only if that mount fits your printer. Standalone fit tools are listed separately from installed parts.
+
+This exports models for the standard ERB 2.0 build with the D2F sensed hub, TurtleNeck, and dual Micro-Fit insert. It doesn't arrange new build plates, slice models, generate G-code, or select printer-specific parts.
+
 ## Print list
 
 Paths are relative to the checkout. An `_xN` suffix is a quantity, not a lane number.
