@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 
 ROOT = Path(__file__).resolve().parents[1]
-NIGHTWATCH = "components/hartk-misc/Voron Mods/Extruders/Dual_Nightwatch"
+NIGHTWATCH = "components/Dual_Nightwatch"
 TURTLENECK = "components/turtleneck"
 MANUAL = "Manual/NightOwl Assembly Manual.pdf"
 BUILD_GUIDE = "https://github.com/jpapiez/NightOwl/blob/main/BUILD.md"
@@ -36,7 +36,7 @@ SKIRTS = {
 REFERENCES = {
     MANUAL: "NightOwl Assembly Manual.pdf",
     "LICENSE": "licenses/NightOwl.txt",
-    "components/hartk-misc/LICENSE": "licenses/Hartk-MISC.txt",
+    "components/Dual_Nightwatch/LICENSE": "licenses/Hartk-MISC.txt",
     f"{TURTLENECK}/LICENSE.md": "licenses/TurtleNeck.md",
 }
 
@@ -157,7 +157,7 @@ def create_pack(root: Path, output: Path, variant: str, skirt_format: str, horiz
     if missing:
         raise FileNotFoundError(
             "Missing or empty bundle files:\n  " + "\n  ".join(missing)
-            + "\nUse a complete recursive clone; see BUILD.md for submodule setup."
+            + "\nUse a complete clone of this repository; run `python tools/vendor_update.py restore` to repair vendored components."
         )
 
     output.mkdir()

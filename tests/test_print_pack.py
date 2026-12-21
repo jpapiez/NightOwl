@@ -67,7 +67,7 @@ class PrintPackTests(unittest.TestCase):
     def test_incomplete_checkout_fails_before_creating_output(self):
         checkout = self.scratch / "checkout"
         checkout.mkdir()
-        with self.assertRaisesRegex(FileNotFoundError, "complete recursive clone") as error:
+        with self.assertRaisesRegex(FileNotFoundError, "Use a complete clone") as error:
             create_pack(checkout, self.output, "standalone", "stl", False)
         self.assertIn("components/turtleneck/STLs/frame.stl", str(error.exception))
         self.assertFalse(self.output.exists())

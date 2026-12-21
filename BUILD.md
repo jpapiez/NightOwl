@@ -14,7 +14,7 @@ Start with the [NightOwl assembly manual](Manual/NightOwl%20Assembly%20Manual.pd
 
 ## Generate a print pack
 
-After cloning with submodules, run one of these commands from the repository root with Python 3.10 or newer. The output directory must not already exist.
+After cloning, run one of these commands from the repository root with Python 3.10 or newer. The output directory must not already exist.
 
 ```text
 python tools/print_pack.py standalone NightOwl-standalone-print
