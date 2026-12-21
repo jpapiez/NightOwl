@@ -1,0 +1,57 @@
+name: Vendored files update
+
+# Weekly check of the upstream repositories in components/vendor.json.
+# When a vendored file changed upstream, refresh the copy and open (or update) a pull request.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: vendor-update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: vendor/auto-update
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Refresh vendored files
+        run: python3 tools/vendor_update.py update --summary "$RUNNER_TEMP/summary.md"
+
+      - name: Test the updater
+        run: python3 -m unittest discover -s tests -p "test_vendor_update.py"
+
+      - name: Open or update pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ -z "$(git status --porcelain -- components)" ]; then
+            echo "No vendored file changed upstream."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add -A components
+          git commit -q -m "Refresh vendored upstream files"
+          git push --force origin "$BRANCH"
+          {
+            echo "Automated refresh from tools/vendor_update.py."
+            echo
+            cat "$RUNNER_TEMP/summary.md"
+            echo
+            echo "This only means upstream changed. Check that the parts still fit NightOwl and that BUILD.md still matches before merging."
+          } > "$RUNNER_TEMP/body.md"
+          if [ "$(gh pr view "$BRANCH" --json state -q .state 2>/dev/null)" = "OPEN" ]; then
+            gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base "$BASE" --head "$BRANCH" --title "Refresh vendored upstream files" --body-file "$RUNNER_TEMP/body.md"
+          fi

@@ -1,0 +1,29 @@
+name: Vendored files verify
+
+on:
+  pull_request:
+    paths:
+      - "components/**"
+      - "tools/vendor_update.py"
+      - "tests/test_vendor_update.py"
+      - ".gitattributes"
+      - ".github/workflows/vendor-*.yml"
+  push:
+    branches: [main]
+    paths:
+      - "components/**"
+      - "tools/vendor_update.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Test the updater
+        run: python3 -m unittest discover -s tests -p "test_vendor_update.py"
+      - name: Verify vendored copies match their pins
+        run: python3 tools/vendor_update.py verify
