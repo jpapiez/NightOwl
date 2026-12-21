@@ -116,12 +116,37 @@ class VendorUpdateTest(unittest.TestCase):
     def test_manifest_rejects_unsafe_destinations_and_paths(self):
         base = {"url": "u", "branch": "main", "commit": "c", "paths": ["a"]}
         bad = [{"id": "a", "dest": d} for d in ("../x", ".", ".git", "components", "C:/x", "components/b")]
-        bad += [{"id": i, "dest": f"components/{i}"} for i in (".", "..", "vendor.json", "A")]
+        bad += [{"id": i, "dest": f"components/{i}"} for i in (".", "..", "vendor.json", "_a")]
         bad += [{"id": "a", "dest": "components/a", "paths": [p]} for p in ("..", "a/../..", "a\\..", "C:x", "")]
+        bad += [{"id": "a", "dest": "components/a", "paths": p} for p in (
+            [{"upstream": "x", "local": "../y"}], [{"upstream": "x"}], [{"upstream": "x", "local": "y"}, "Y/z"],
+            ["a", {"upstream": "a/b", "local": "c"}], [])]
         for entry in bad:
             self.manifest.write_text(json.dumps({"sources": [{**base, **entry}]}))
             with self.assertRaises(vendor_update.VendorError, msg=entry):
                 vendor_update.load_manifest(self.manifest)
+        same_dir = [{**base, "id": "Ab", "dest": "components/Ab"}, {**base, "id": "aB", "dest": "components/aB"}]
+        self.manifest.write_text(json.dumps({"sources": same_dir}))
+        with self.assertRaises(vendor_update.VendorError):
+            vendor_update.load_manifest(self.manifest)
+
+    def test_mapped_paths_are_stored_under_their_local_names(self):
+        data = json.loads(self.manifest.read_text())
+        data["sources"][0]["paths"] = ["LICENSE", {"upstream": "parts", "local": "STLs/parts"}]
+        self.manifest.write_text(json.dumps(data))
+        self.assertEqual(self.run_cmd("verify")[0], 1)
+        self.assertEqual(self.run_cmd("restore")[0], 0)
+        dest = self.root / "components" / "up"
+        self.assertEqual((dest / "STLs" / "parts" / "[a]_latch.stl").read_bytes(), b"latch v1")
+        self.assertFalse((dest / "parts").exists())
+        head = self.commit({"parts/[a]_latch.stl": b"latch v2"})
+        code, out = self.run_cmd("check")
+        self.assertEqual(code, vendor_update.UPDATES_AVAILABLE)
+        self.assertIn("modified `parts/[a]_latch.stl`", out)
+        self.assertEqual(self.run_cmd("update")[0], 0)
+        self.assertEqual((dest / "STLs" / "parts" / "[a]_latch.stl").read_bytes(), b"latch v2")
+        self.assertEqual(self.pinned(), head)
+        self.assertEqual(self.run_cmd("verify")[0], 0)
 
     def test_upstream_name_that_could_escape_is_rejected(self):
         blob = subprocess.run(["git", "-C", str(self.upstream), "hash-object", "-w", "--stdin"], input=b"x",

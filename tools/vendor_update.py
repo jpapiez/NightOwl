@@ -4,7 +4,9 @@
 Sources are listed in components/vendor.json. Each entry names an upstream
 repository, the branch to follow, the pinned commit the local copy came from,
 the local destination directory, and the upstream paths (files or directories)
-to copy. Files are copied byte-for-byte and keep their upstream relative paths.
+to copy. Files are copied byte-for-byte. A path given as a string keeps its
+upstream relative path; {"upstream": "a/b", "local": "b"} stores the file or
+directory a/b as b under the destination instead.
 
 Commands:
   verify   Check that each local copy matches its pinned commit exactly.
@@ -51,6 +53,18 @@ class Source:
     paths: list
     raw: dict = field(repr=False)
 
+    @property
+    def upstream_paths(self) -> list:
+        return [up for up, _ in self.paths]
+
+    def localize(self, files: dict) -> dict:
+        """Turn {upstream path: blob id} into {path under dest: blob id}."""
+        result = {}
+        for path, oid in files.items():
+            up, local = next((up, local) for up, local in self.paths if covers([up], path))
+            result[local + path[len(up):]] = oid
+        return result
+
 
 @dataclass
 class Report:
@@ -69,6 +83,32 @@ def safe_relative(value: str) -> bool:
     return not value.startswith("/") and all(p not in ("", ".", "..") for p in parts)
 
 
+def parse_paths(source_id: str, entries) -> list:
+    """Return [(upstream, local)] pairs, rejecting unsafe or overlapping local paths."""
+    pairs = []
+    for entry in entries or []:
+        if isinstance(entry, str):
+            upstream, local = entry, entry
+        elif isinstance(entry, dict):
+            upstream, local = entry.get("upstream"), entry.get("local")
+        else:
+            upstream = local = None
+        if not (safe_relative(upstream) and safe_relative(local)):
+            raise VendorError(f"{source_id}: paths must be non-empty relative paths, got {entry!r}")
+        pairs.append((upstream.strip("/"), local.strip("/")))
+    if not pairs:
+        raise VendorError(f"{source_id}: paths must not be empty")
+    locals_ = [p[1].lower() for p in pairs]
+    for i, a in enumerate(locals_):
+        if any(a == b or b.startswith(a + "/") or a.startswith(b + "/") for b in locals_[i + 1:]):
+            raise VendorError(f"{source_id}: local path {pairs[i][1]!r} overlaps another entry")
+    ups = [p[0] for p in pairs]
+    for i, a in enumerate(ups):
+        if any(covers([a], b) or covers([b], a) for b in ups[i + 1:]):
+            raise VendorError(f"{source_id}: upstream path {a!r} overlaps another entry")
+    return pairs
+
+
 def load_manifest(path: Path) -> tuple:
     data = json.loads(path.read_text(encoding="utf-8"))
     sources = []
@@ -76,17 +116,16 @@ def load_manifest(path: Path) -> tuple:
         missing = REQUIRED_KEYS - entry.keys()
         if missing:
             raise VendorError(f"source {entry.get('id', '?')} is missing {sorted(missing)}")
-        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", str(entry["id"])):
-            raise VendorError(f"{entry['id']!r}: id must be lowercase letters, digits and hyphens")
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", str(entry["id"])):
+            raise VendorError(f"{entry['id']!r}: id must be letters, digits, underscores and hyphens")
         # Each source owns exactly components/<id>; restore and update replace that whole directory.
         if entry["dest"] != f"components/{entry['id']}":
             raise VendorError(f"{entry['id']}: dest must be components/{entry['id']}")
-        if not entry["paths"] or not all(safe_relative(p) for p in entry["paths"]):
-            raise VendorError(f"{entry['id']}: paths must be non-empty relative paths")
-        if entry["id"] in {s.id for s in sources}:
+        # Case-insensitive so two sources can't share a directory on Windows or macOS.
+        if entry["id"].lower() in {s.id.lower() for s in sources}:
             raise VendorError(f"duplicate source id {entry['id']}")
         sources.append(Source(entry["id"], entry["url"], entry["branch"], entry["commit"], entry["dest"],
-                              [p.strip("/") for p in entry["paths"]], entry))
+                              parse_paths(entry["id"], entry["paths"]), entry))
     return data, sources
 
 
@@ -137,7 +176,7 @@ class Upstream:
 
     def files(self, commit: str) -> dict:
         """Map each upstream file under the manifest paths to its blob id at commit."""
-        out = git(self.repo, "ls-tree", "-r", "-z", "--full-tree", commit, "--", *self.source.paths)
+        out = git(self.repo, "ls-tree", "-r", "-z", "--full-tree", commit, "--", *self.source.upstream_paths)
         files = {}
         for record in filter(None, out.decode("utf-8").split("\0")):
             meta, path = record.split("\t", 1)
@@ -148,13 +187,14 @@ class Upstream:
             if not safe_relative(path):
                 raise VendorError(f"{self.source.id}: unsafe upstream path {path!r} at {commit[:12]}")
             files[path] = oid
-        for p in self.source.paths:
+        for p in self.source.upstream_paths:
             if not any(covers([p], f) for f in files):
                 raise VendorError(f"{self.source.id}: path {p!r} does not exist at {commit[:12]}")
         return files
 
     def changes(self, old: str, new: str) -> list:
-        out = git(self.repo, "diff", "--no-renames", "--name-status", "-z", old, new, "--", *self.source.paths)
+        out = git(self.repo, "diff", "--no-renames", "--name-status", "-z", old, new, "--",
+                  *self.source.upstream_paths)
         parts = out.decode("utf-8").split("\0")
         return [(parts[i], parts[i + 1]) for i in range(0, len(parts) - 1, 2)]
 
@@ -210,7 +250,7 @@ def process(command: str, source: Source, root: Path, tmp: Path) -> Report:
     else:
         report.head = up.head()
         up.fetch(*dict.fromkeys([source.commit, report.head]))
-    pinned = up.files(source.commit)
+    pinned = source.localize(up.files(source.commit))
     if command == "restore":
         replace_tree(up, source.commit, pinned, root / source.dest, tmp)
     report.drift = local_drift(root / source.dest, pinned, up.object_format)
@@ -220,7 +260,7 @@ def process(command: str, source: Source, root: Path, tmp: Path) -> Report:
     if command == "update" and report.changes:
         if report.drift:
             raise VendorError(f"{source.id}: local copy doesn't match its pin; run restore first")
-        replace_tree(up, report.head, up.files(report.head), root / source.dest, tmp)
+        replace_tree(up, report.head, source.localize(up.files(report.head)), root / source.dest, tmp)
         source.raw["commit"] = report.new_commit = report.head
     return report
 
