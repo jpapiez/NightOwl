@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "description": "Pinned sources for a complete NightOwl build. 'local' paths live in this repository; 'dependencies' are fetched by tools/fetch_deps.py at the exact commit listed.",
+  "upstream": {
+    "repo": "mjonuschat/NightOwl",
+    "commit": "a76cacb3448e2e7fd152af4f0c35304b542952d5"
+  },
+  "variants": {
+    "standalone": "Standalone unit with two integrated 80mm Filamentalist rewinders",
+    "backpack": "Backpack unit mounted to the printer, fed from separate spool holders"
+  },
+  "local": {
+    "common": [
+      "README.md",
+      "BOM.md",
+      "LICENSE",
+      "BUILD.md",
+      "Manual/NightOwl Assembly Manual.pdf",
+      "CAD/NightOwl 1.0.step.zip",
+      "CAD/NightOwl 1.0.f3z",
+      "Images/prusa-modifier-settings.png",
+      "STL/Panels/bottom_panel.stl",
+      "STL/Corners/corner_blank_x3.stl",
+      "STL/Corners/corner_connectors.stl",
+      "STL/Corners/[a]_connector_insert_dual_microfit.stl",
+      "STL/Corners/[a]_connector_insert_single_microfit.stl",
+      "STL/Corners/[a]_connector_insert_xt30_microfit.stl",
+      "STL/Accessories/y_splitter_mount.stl",
+      "STL/Electronics/mcu_mount_fysetc_erb2.stl",
+      "STL/Skirts/[a]_skirt_front.stl",
+      "STL/Skirts/[a]_skirt_front_modifier.stl",
+      "STL/Skirts/[a]_skirt_rear.stl",
+      "STL/Skirts/[a]_skirt_rear_modifier.stl",
+      "STL/Skirts/[a]_skirt_left.stl",
+      "STL/Skirts/[a]_skirt_left_modifier.stl",
+      "STL/Skirts/[a]_skirt_right.stl",
+      "STL/Skirts/[a]_skirt_right_modifier.stl",
+      "STL/Skirts/Pre-Sliced/[a]_front.3mf",
+      "STL/Skirts/Pre-Sliced/[a]_rear.3mf",
+      "STL/Skirts/Pre-Sliced/[a]_left.3mf",
+      "STL/Skirts/Pre-Sliced/[a]_right.3mf",
+      "Mods/D2F Hub/README.md",
+      "Mods/D2F Hub/STL/NightOwl_Sensed_Hub_D2F.stl"
+    ],
+    "standalone": [
+      "STL/Panels/top_panel_filamentalist.stl",
+      "STL/Accessories/[a]_foot_x4.stl",
+      "Images/filamentalist-render.png",
+      "STL/Filamentalist/README.md",
+      "STL/Filamentalist/Parameters/ExportedParameters.csv",
+      "STL/Filamentalist/[a]_center_drive_roller_x2.stl",
+      "STL/Filamentalist/[a]_idler_roller_axle_x2.stl",
+      "STL/Filamentalist/[a]_idler_roller_female_x2.stl",
+      "STL/Filamentalist/[a]_idler_roller_male_x2.stl",
+      "STL/Filamentalist/[a]_rim_roller_x4.stl",
+      "STL/Filamentalist/[a]_tensioner_mount_x2.stl",
+      "STL/Filamentalist/axle_depth_tool.stl",
+      "STL/Filamentalist/cdr_spacer_x4.stl",
+      "STL/Filamentalist/left_support_x2.stl",
+      "STL/Filamentalist/right_support_x2.stl",
+      "STL/Filamentalist/tensioner_arm_left_x2.stl",
+      "STL/Filamentalist/tensioner_arm_right_x2.stl",
+      "STL/Filamentalist/test_block.stl"
+    ],
+    "backpack": [
+      "STL/Panels/top_panel_backpack.stl",
+      "STL/Accessories/[a]_knob_x4.stl"
+    ]
+  },
+  "dependencies": [
+    {
+      "id": "dual-nightwatch",
+      "name": "Dual Nightwatch extruder (hartk1213)",
+      "repo": "hartk1213/MISC",
+      "commit": "cabaa95b303cacd00176aab108f44c59a3ad4684",
+      "license": "GPL-3.0",
+      "variants": ["standalone", "backpack"],
+      "optional": false,
+      "paths": [
+        "LICENSE",
+        "Voron Mods/Extruders/Dual_Nightwatch/readme.md",
+        "Voron Mods/Extruders/Dual_Nightwatch/CAD/Dual_Nightwatch v19.step",
+        "Voron Mods/Extruders/Dual_Nightwatch/STLs/Dual_Nightwatch/"
+      ]
+    },
+    {
+      "id": "turtleneck",
+      "name": "TurtleNeck toolhead buffer (ArmoredTurtle)",
+      "repo": "ArmoredTurtle/TurtleNeck",
+      "commit": "30a29547a1a57e764bedcb25d7e29c5a7ed6e048",
+      "license": "GPL-3.0",
+      "variants": ["standalone", "backpack"],
+      "optional": false,
+      "paths": [
+        "LICENSE.md",
+        "README.md",
+        "TN_Assembled.step",
+        "STLs/"
+      ]
+    },
+    {
+      "id": "fysetc-erb-v2",
+      "name": "Fysetc ERB 2.0 MCU documentation",
+      "repo": "FYSETC/FYSETC-ERB",
+      "commit": "b878bf741eacb0285a8144d542b47f2c99d8439d",
+      "license": "GPL-2.0 (V2.0/LICENSE)",
+      "variants": ["standalone", "backpack"],
+      "optional": false,
+      "paths": [
+        "V2.0/LICENSE",
+        "V2.0/README.md",
+        "V2.0/config/mmu.cfg",
+        "V2.0/hardware/ERB V2.0 Release SCH.pdf",
+        "V2.0/images/ERB_V2_PINOUT_00.jpg",
+        "V2.0/images/ERBv2_menuconfig_CAN.png",
+        "V2.0/images/ERBv2_menuconfig_USB.png",
+        "V2.0/images/ERBv2_menuconfig_16kb_CAN.png",
+        "V2.0/images/ERBv2_menuconfig_16kb_USB.png",
+        "V2.0/images/ERBv2_katakulpt_menuconfig_CAN.png",
+        "V2.0/images/ERBv2_katakulpt_menuconfig_USB.png"
+      ]
+    },
+    {
+      "id": "afc-klipper-addon",
+      "name": "AFC Klipper Add-On, NightOwl reference config (reference copy; install on the printer with install-afc.sh)",
+      "repo": "AFCProject/AFC-Klipper-Add-On",
+      "commit": "790e74d4567e351c1716b7f1f723348e22287546",
+      "license": "GPL-3.0",
+      "variants": ["standalone", "backpack"],
+      "optional": false,
+      "paths": [
+        "LICENSE",
+        "README.md",
+        "config/mcu/ERB_2.0.cfg",
+        "templates/AFC_NightOwl_1.cfg",
+        "templates/AFC_Hardware-NightOwl.cfg",
+        "extras/AFC_NightOwl.py"
+      ]
+    },
+    {
+      "id": "filamentalist-docs",
+      "name": "Filamentalist rewinder manual and docs (ERCF v2 community)",
+      "repo": "Carrot-collective/ERCF_v2",
+      "commit": "aa1e1c9cbf3d5f4104a77bf17d468486419d4613",
+      "license": "GPL-3.0",
+      "variants": ["standalone"],
+      "optional": false,
+      "paths": [
+        "LICENSE",
+        "Recommended_Options/Filamentalist_Rewinder/readme.md",
+        "Recommended_Options/Filamentalist_Rewinder/Filamentalist_FAQ.md",
+        "Recommended_Options/Filamentalist_Rewinder/troubleshoot.md",
+        "Recommended_Options/Filamentalist_Rewinder/Filamentalist_Classic_Rewinder/readme.md",
+        "Recommended_Options/Filamentalist_Rewinder/Filamentalist_Classic_Rewinder/Documentation/Filamentalist_Rewinder_Manual_V3.1.2.pdf"
+      ]
+    },
+    {
+      "id": "clockwork2-sensors",
+      "name": "Optional printer-side: Clockwork 2 with toolhead and entry sensors (ERCF v2)",
+      "repo": "Carrot-collective/ERCF_v2",
+      "commit": "aa1e1c9cbf3d5f4104a77bf17d468486419d4613",
+      "license": "GPL-3.0",
+      "variants": ["standalone", "backpack"],
+      "optional": true,
+      "paths": [
+        "LICENSE",
+        "Recommended_Options/Toolhead_Modifications/README.md",
+        "Recommended_Options/Toolhead_Modifications/Stls/1_Toolhead_And_Entry_Sensors/"
+      ]
+    },
+    {
+      "id": "wristwatch-g2-sensor",
+      "name": "Optional printer-side: WristWatch G2 dual filament sensor (bythorsthunder)",
+      "repo": "bythorsthunder/Voron_Mods",
+      "commit": "7be44f0a8e23e4b8d938e2354b8bfd3ad595644b",
+      "license": "GPL-3.0",
+      "variants": ["standalone", "backpack"],
+      "optional": true,
+      "paths": [
+        "LICENSE",
+        "Wristwatch_G2_Dual_Filament_Sensor/CAD/WWG2_Dual_Filament_Sensor.step",
+        "Wristwatch_G2_Dual_Filament_Sensor/STLs/"
+      ]
+    }
+  ]
+}

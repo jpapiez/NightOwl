@@ -1,0 +1,4 @@
+# Fetched by tools/fetch_deps.py
+vendor/
+dist/
+__pycache__/
