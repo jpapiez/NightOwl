@@ -1,5 +1,7 @@
 # NightOwl: Integrated Dual Spool Filament Switching System
 
+Building a standard NightOwl from this branch? Start with the [build bundle index](BUILD.md) for the recursive clone command, variant-specific print list, hardware sources, and AFC setup references.
+
 NightOwl is an enclosure that integrates multiple projects' technologies into a dual-spool filament switching system.
 
 ![1](./Images/nightowl-render.png)
