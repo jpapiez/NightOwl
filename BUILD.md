@@ -1,18 +1,18 @@
 # NightOwl build bundle
 
-This branch uses [NightOwl upstream main at `a76cacb`](https://github.com/mjonuschat/NightOwl/tree/a76cacb3448e2e7fd152af4f0c35304b542952d5) as its baseline. It covers the standard dual-spool **80 mm Filamentalist standalone** and **backpack** builds with the **Fysetc ERB 2.0**, **D2F sensed hub**, **TurtleNeck**, and **AFC for Klipper**. The printer-side hardware and wiring are not universal.
+This bundle uses [NightOwl upstream main at `a76cacb`](https://github.com/mjonuschat/NightOwl/tree/a76cacb3448e2e7fd152af4f0c35304b542952d5) as its baseline. It covers the standard dual-spool **80 mm Filamentalist standalone** and **backpack** builds with the **Fysetc ERB 2.0**, **D2F sensed hub**, **TurtleNeck**, and **AFC for Klipper**. The printer-side hardware and wiring are not universal.
 
 ## Get the files
 
 ```sh
-git clone --branch jpapiez-nightowl-build-bundle --recurse-submodules --shallow-submodules https://github.com/jpapiez/NightOwl.git
+git clone --recurse-submodules --shallow-submodules https://github.com/jpapiez/NightOwl.git
 cd NightOwl
 git submodule status --recursive
 ```
 
-On Windows, run `git -c core.longpaths=true clone --branch jpapiez-nightowl-build-bundle --recurse-submodules --shallow-submodules https://github.com/jpapiez/NightOwl.git` instead. Hartk's collection has long paths outside the `Dual_Nightwatch` directory, which is the only subtree used here. The flag applies to this command without changing your global Git settings.
+On Windows, run `git -c core.longpaths=true clone --recurse-submodules --shallow-submodules https://github.com/jpapiez/NightOwl.git` instead. Hartk's collection has long paths outside the `Dual_Nightwatch` directory, which is the only subtree used here. The flag applies to this command without changing your global Git settings.
 
-In an existing checkout of this branch, run `git submodule update --init --recursive` (`git -c core.longpaths=true submodule update --init --recursive` on Windows). A leading `-` means the component is missing; a leading `+` means it isn't at the pinned revision. GitHub's **Download ZIP** and generated release source archives do not include submodule contents.
+In an existing checkout, update to the fork's current `main` and run `git submodule update --init --recursive` (`git -c core.longpaths=true submodule update --init --recursive` on Windows). A leading `-` means the component is missing; a leading `+` means it isn't at the pinned revision. GitHub's **Download ZIP** and generated release source archives do not include submodule contents.
 
 Start with the [NightOwl assembly manual](Manual/NightOwl%20Assembly%20Manual.pdf), upstream [printing guidance](README.md#printing), and [enclosure BOM](BOM.md). Editable enclosure CAD: [Fusion archive](CAD/NightOwl%201.0.f3z) or [zipped STEP](CAD/NightOwl%201.0.step.zip).
 
