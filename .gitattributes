@@ -1,0 +1,2 @@
+# Vendored upstream files are stored byte-for-byte so tools/vendor_update.py can verify them.
+/components/** -text

@@ -1,0 +1,41 @@
+{
+  "sources": [
+    {
+      "id": "Dual_Nightwatch",
+      "name": "Hartk's Dual Nightwatch",
+      "url": "https://github.com/hartk1213/MISC.git",
+      "branch": "main",
+      "commit": "cabaa95b303cacd00176aab108f44c59a3ad4684",
+      "dest": "components/Dual_Nightwatch",
+      "paths": [
+        "LICENSE",
+        {
+          "upstream": "Voron Mods/Extruders/Dual_Nightwatch/readme.md",
+          "local": "readme.md"
+        },
+        {
+          "upstream": "Voron Mods/Extruders/Dual_Nightwatch/CAD/Dual_Nightwatch v19.step",
+          "local": "CAD/Dual_Nightwatch v19.step"
+        },
+        {
+          "upstream": "Voron Mods/Extruders/Dual_Nightwatch/STLs/Dual_Nightwatch",
+          "local": "STLs/Dual_Nightwatch"
+        }
+      ]
+    },
+    {
+      "id": "turtleneck",
+      "name": "ArmoredTurtle TurtleNeck",
+      "url": "https://github.com/ArmoredTurtle/TurtleNeck.git",
+      "branch": "main",
+      "commit": "30a29547a1a57e764bedcb25d7e29c5a7ed6e048",
+      "dest": "components/turtleneck",
+      "paths": [
+        "LICENSE.md",
+        "README.md",
+        "TN_Assembled.step",
+        "STLs"
+      ]
+    }
+  ]
+}
